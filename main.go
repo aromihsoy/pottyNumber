@@ -38,11 +38,26 @@ func main() {
 
 		computerGuessToInt := strconv.Itoa(computerGuess)
 
-		if userGuess != computerGuessToInt {
+		if userGuess > computerGuessToInt {
 			guessesLeft--
-			sGuessLabel := fmt.Sprintf("Secret number generated. Attempts left: %d", guessesLeft)
+
+			sGuessLabel := fmt.Sprintf("Attempts left: %d", guessesLeft)
 			computerGuessLabel.SetText(sGuessLabel)
-			guessDisplay.SetText("Not quite! :) Try again!")
+			guessDisplay.SetText("Your number is higher than the secret number, try again! :)")
+			return
+		}
+
+		if userGuess < computerGuessToInt {
+			guessesLeft--
+
+			sGuessLabel := fmt.Sprintf("Attempts left: %d", guessesLeft)
+			computerGuessLabel.SetText(sGuessLabel)
+			guessDisplay.SetText("Your number is lower than the secret number, try again! :)")
+			return
+		}
+
+		if userGuess == computerGuessToInt {
+			guessDisplay.SetText("Congratulations! You guessed the number!")
 			return
 		}
 	})
