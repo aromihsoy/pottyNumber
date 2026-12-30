@@ -19,21 +19,28 @@ func main() {
 
 	var computerGuess, guessesLeft int
 
-	computerGuessLabel := widget.NewLabel("Click the button below to generate a number from 0 to 100")
+	computerGuessLabel := widget.NewLabel("Click the button below to generate a number from 1 to 100")
 
-	startGameButton := widget.NewButton("Generate a new number!", func() {
-		computerGuess = rand.IntN(101) + 1
-		guessesLeft = 10
-
-		computerGuessLabel.SetText("Secret number generated. Attempts left: 10")
-	})
+	var userGuessInput *widget.Entry
+	var tryGuessButton *widget.Button
 
 	guessDisplay := widget.NewLabel("Enter your first guess!")
 
-	userGuessInput := widget.NewEntry()
+	startGameButton := widget.NewButton("Generate a new number!", func() {
+		computerGuess = rand.IntN(100) + 1
+		guessesLeft = 10
+		tryGuessButton.Enable()
+		userGuessInput.Enable()
+		userGuessInput.SetText("")
+
+		guessDisplay.SetText("Enter your first guess!")
+		computerGuessLabel.SetText("Secret number generated. Attempts left: 10")
+	})
+
+	userGuessInput = widget.NewEntry()
 	userGuessInput.SetPlaceHolder("Enter your guess: ")
 
-	tryGuessButton := widget.NewButton("Guess", func() {
+	tryGuessButton = widget.NewButton("Guess", func() {
 		userGuess := userGuessInput.Text
 
 		userGuessToInt, err := strconv.Atoi(userGuess)
@@ -43,16 +50,24 @@ func main() {
 		}
 
 		switch {
-		case userGuessToInt < 0:
+		case userGuessToInt <= 0:
 			guessDisplay.SetText("Please enter a number greater than 0")
 			return
 
-		case userGuessToInt > 101:
+		case userGuessToInt > 100:
 			guessDisplay.SetText("Number must be between 1 and 100")
 			return
 
 		case userGuessToInt > computerGuess:
 			guessesLeft--
+			if guessesLeft == 0 {
+				computerGuessLabel.SetText("Attempts left: 0")
+				sGuessLabel := fmt.Sprintf("Game over! The number was %d", computerGuess)
+				guessDisplay.SetText(sGuessLabel)
+				tryGuessButton.Disable()
+				userGuessInput.Disable()
+				return
+			}
 
 			sGuessLabel := fmt.Sprintf("Attempts left: %d", guessesLeft)
 			computerGuessLabel.SetText(sGuessLabel)
@@ -61,6 +76,14 @@ func main() {
 
 		case userGuessToInt < computerGuess:
 			guessesLeft--
+			if guessesLeft == 0 {
+				computerGuessLabel.SetText("Attempts left: 0")
+				sGuessLabel := fmt.Sprintf("Game over! The number was %d", computerGuess)
+				guessDisplay.SetText(sGuessLabel)
+				tryGuessButton.Disable()
+				userGuessInput.Disable()
+				return
+			}
 
 			sGuessLabel := fmt.Sprintf("Attempts left: %d", guessesLeft)
 			computerGuessLabel.SetText(sGuessLabel)
@@ -68,16 +91,16 @@ func main() {
 			return
 
 		case userGuessToInt == computerGuess:
-			sGuessLabel := fmt.Sprintf("You win! You found %d in %d tries!", computerGuess, 10-guessesLeft)
+			sGuessLabel := fmt.Sprintf("You win! You found %d in %d tries!", computerGuess, 10-guessesLeft+1)
 			guessDisplay.SetText(sGuessLabel)
-			return
-
-		case guessesLeft == 0:
-			sGuessLabel := fmt.Sprintf("Game over! The number was %d. Better luck next time!", computerGuess)
-			guessDisplay.SetText(sGuessLabel)
+			tryGuessButton.Disable()
+			userGuessInput.Disable()
 			return
 		}
 	})
+
+	userGuessInput.Disable()
+	tryGuessButton.Disable()
 
 	myWindow.SetContent(container.NewVBox(
 		computerGuessLabel,
