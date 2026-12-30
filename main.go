@@ -14,7 +14,7 @@ import (
 func main() {
 	myApp := app.New()
 	myWindow := myApp.NewWindow("Potty & Number")
-	myWindow.Resize(fyne.NewSize(500, 300))
+	myWindow.Resize(fyne.NewSize(500, 220))
 	myWindow.SetFixedSize(true)
 
 	var computerGuess, guessesLeft int
@@ -22,12 +22,10 @@ func main() {
 	computerGuessLabel := widget.NewLabel("Click the button below to generate a number from 0 to 100")
 
 	startGameButton := widget.NewButton("Generate a new number!", func() {
-		computerGuess = rand.IntN(100)
+		computerGuess = rand.IntN(101)
 		guessesLeft = 10
 
-		sGuessLabel := fmt.Sprintf("Secret number generated. Attempts left: %d", guessesLeft)
-
-		computerGuessLabel.SetText(sGuessLabel)
+		computerGuessLabel.SetText("Secret number generated. Attempts left: 10")
 	})
 
 	guessDisplay := widget.NewLabel("Enter your first guess!")
@@ -42,6 +40,8 @@ func main() {
 
 		if userGuess != computerGuessToInt {
 			guessesLeft--
+			sGuessLabel := fmt.Sprintf("Secret number generated. Attempts left: %d", guessesLeft)
+			computerGuessLabel.SetText(sGuessLabel)
 			guessDisplay.SetText("Not quite! :) Try again!")
 			return
 		}
