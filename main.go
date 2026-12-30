@@ -22,7 +22,7 @@ func main() {
 	computerGuessLabel := widget.NewLabel("Click the button below to generate a number from 0 to 100")
 
 	startGameButton := widget.NewButton("Generate a new number!", func() {
-		computerGuess = rand.IntN(101)
+		computerGuess = rand.IntN(101) + 1
 		guessesLeft = 10
 
 		computerGuessLabel.SetText("Secret number generated. Attempts left: 10")
@@ -36,28 +36,45 @@ func main() {
 	tryGuessButton := widget.NewButton("Guess", func() {
 		userGuess := userGuessInput.Text
 
-		computerGuessToInt := strconv.Itoa(computerGuess)
+		userGuessToInt, err := strconv.Atoi(userGuess)
+		if err != nil {
+			guessDisplay.SetText("Invalid number!")
+			return
+		}
 
-		if userGuess > computerGuessToInt {
+		switch {
+		case userGuessToInt < 0:
+			guessDisplay.SetText("Please enter a number greater than 0")
+			return
+
+		case userGuessToInt > 101:
+			guessDisplay.SetText("Number must be between 1 and 100")
+			return
+
+		case userGuessToInt > computerGuess:
 			guessesLeft--
 
 			sGuessLabel := fmt.Sprintf("Attempts left: %d", guessesLeft)
 			computerGuessLabel.SetText(sGuessLabel)
 			guessDisplay.SetText("Your number is higher than the secret number, try again! :)")
 			return
-		}
 
-		if userGuess < computerGuessToInt {
+		case userGuessToInt < computerGuess:
 			guessesLeft--
 
 			sGuessLabel := fmt.Sprintf("Attempts left: %d", guessesLeft)
 			computerGuessLabel.SetText(sGuessLabel)
 			guessDisplay.SetText("Your number is lower than the secret number, try again! :)")
 			return
-		}
 
-		if userGuess == computerGuessToInt {
-			guessDisplay.SetText("Congratulations! You guessed the number!")
+		case userGuessToInt == computerGuess:
+			sGuessLabel := fmt.Sprintf("You win! You found %d in %d tries!", computerGuess, 10-guessesLeft)
+			guessDisplay.SetText(sGuessLabel)
+			return
+
+		case guessesLeft == 0:
+			sGuessLabel := fmt.Sprintf("Game over! The number was %d. Better luck next time!", computerGuess)
+			guessDisplay.SetText(sGuessLabel)
 			return
 		}
 	})
